@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>دفترچه کتاب‌ها — نقد، امتیاز و علاقه‌مندی</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --surface-2: #273549;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --border: #334155;
+            --accent: #38bdf8;
+            --accent-hover: #0284c7;
+            --star: #fbbf24;
+            --heart: #f43f5e;
+            --danger: #ef4444;
+            --success: #22c55e;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Tahoma, "Vazirmatn", sans-serif;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1060px;
+            margin: 0 auto;
+            padding: 28px 18px 60px;
+        }
+
+        header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 24px;
+        }
+
+        .brand h1 {
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand p {
+            color: var(--muted);
+            font-size: 13px;
+            margin-top: 4px;
+        }
+
+        .header-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        button,
+        .btn-label {
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            padding: 10px 14px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        button:hover,
+        .btn-label:hover {
+            background: var(--surface-2);
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #082f49;
+            font-weight: bold;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+            border-color: var(--accent-hover);
+            color: #fff;
+        }
+
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        .stat-box {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px 16px;
+        }
+
+        .stat-box span {
+            display: block;
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .stat-box strong {
+            font-size: 20px;
+            margin-top: 4px;
+            display: block;
+        }
+
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 24px;
+            align-items: center;
+        }
+
+        .toolbar input {
+            flex: 1;
+            min-width: 220px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 14px;
+        }
+
+        .filter-pill.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #082f49;
+            font-weight: bold;
+        }
+
+        .status-banner {
+            margin-bottom: 18px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--muted);
+            display: none;
+        }
+
+        .status-banner.show {
+            display: block;
+        }
+
+        .status-banner.error {
+            border-color: var(--danger);
+            color: #fca5a5;
+        }
+
+        .status-banner.success {
+            border-color: var(--success);
+            color: #86efac;
+        }
+
+        .entries-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+            gap: 16px;
+        }
+
+        .entry-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .entry-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .entry-title {
+            font-size: 17px;
+            font-weight: bold;
+        }
+
+        .entry-author {
+            font-size: 13px;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        .like-btn {
+            background: transparent;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            padding: 6px 11px;
+            font-size: 15px;
+            color: var(--muted);
+        }
+
+        .like-btn.liked {
+            color: var(--heart);
+            border-color: rgba(244, 63, 94, 0.45);
+            background: rgba(244, 63, 94, 0.12);
+        }
+
+        .stars-display {
+            color: var(--star);
+            font-size: 17px;
+            letter-spacing: 2px;
+        }
+
+        .entry-review {
+            font-size: 14px;
+            color: #e2e8f0;
+            white-space: pre-line;
+            background: rgba(15, 23, 42, 0.45);
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid rgba(148, 163, 184, 0.12);
+        }
+
+        .entry-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: auto;
+            padding-top: 8px;
+            border-top: 1px solid rgba(148, 163, 184, 0.15);
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .entry-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .mini-btn {
+            padding: 5px 10px;
+            font-size: 12px;
+            border-radius: 8px;
+        }
+
+        .mini-btn.danger:hover {
+            border-color: var(--danger);
+            color: #fca5a5;
+        }
+
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 48px 20px;
+            background: var(--surface);
+            border: 1px dashed var(--border);
+            border-radius: 14px;
+            color: var(--muted);
+        }
+
+        /* Modal */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.75);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 100;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal {
+            width: 100%;
+            max-width: 500px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 22px;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .modal-header h2 {
+            font-size: 18px;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 10px 12px;
+            border-radius: 10px;
+            font-size: 14px;
+        }
+
+        .star-picker {
+            display: flex;
+            gap: 8px;
+            direction: ltr;
+            justify-content: flex-end;
+        }
+
+        .star-choice {
+            font-size: 26px;
+            background: transparent;
+            border: none;
+            padding: 2px 4px;
+            color: #475569;
+        }
+
+        .star-choice.active {
+            color: var(--star);
+        }
+
+        .checkbox-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+        }
+
+        .checkbox-row input {
+            width: auto;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 18px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <div class="brand">
+                <h1>📖 دفترچه کتاب‌ها</h1>
+                <p>ثبت کتاب‌های خوانده‌شده، امتیاز از ۵، نقد شخصی و علاقه‌مندی‌ها</p>
+            </div>
+            <div class="header-actions">
+                <button id="openAddModalBtn" class="btn-primary">+ ثبت کتاب جدید</button>
+                <button id="exportJsonBtn" type="button">خروجی JSON</button>
+            </div>
+        </header>
+
+        <section class="stats-bar">
+            <div class="stat-box">
+                <span>کتاب‌های ثبت‌شده</span>
+                <strong id="statTotal">0</strong>
+            </div>
+            <div class="stat-box">
+                <span>میانگین امتیاز</span>
+                <strong id="statAvg">0.0</strong>
+            </div>
+            <div class="stat-box">
+                <span>مورد علاقه‌ها</span>
+                <strong id="statLiked">0</strong>
+            </div>
+        </section>
+
+        <section class="toolbar">
+            <input id="searchInput" type="search" placeholder="جستجو در نام کتاب، نویسنده یا متن نقد..." />
+            <button class="filter-pill active" data-filter="all" type="button">همه</button>
+            <button class="filter-pill" data-filter="liked" type="button">❤️ مورد علاقه‌ها</button>
+            <button class="filter-pill" data-filter="top" type="button">★ امتیاز ۴ و ۵</button>
+        </section>
+
+        <div id="statusBanner" class="status-banner"></div>
+
+        <main id="entriesGrid" class="entries-grid"></main>
+    </div>
+
+    <!-- Modal -->
+    <div id="modalBackdrop" class="modal-backdrop">
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+            <div class="modal-header">
+                <h2 id="modalTitle">ثبت کتاب جدید</h2>
+                <button id="closeModalBtn" type="button">✕</button>
+            </div>
+            <form id="entryForm">
+                <input type="hidden" id="entryId" />
+                <div class="form-group">
+                    <label for="bookTitle">نام کتاب *</label>
+                    <input id="bookTitle" type="text" required placeholder="مثلاً: کلیدر" />
+                </div>
+                <div class="form-group">
+                    <label for="bookAuthor">نویسنده *</label>
+                    <input id="bookAuthor" type="text" required placeholder="مثلاً: محمود دولت‌آبادی" />
+                </div>
+                <div class="form-group">
+                    <label>امتیاز (از ۵ ستاره) *</label>
+                    <div class="star-picker" id="starPicker">
+                        <button type="button" class="star-choice" data-value="1">★</button>
+                        <button type="button" class="star-choice" data-value="2">★</button>
+                        <button type="button" class="star-choice" data-value="3">★</button>
+                        <button type="button" class="star-choice" data-value="4">★</button>
+                        <button type="button" class="star-choice" data-value="5">★</button>
+                    </div>
+                    <input type="hidden" id="bookRating" value="5" />
+                </div>
+                <div class="form-group">
+                    <label for="bookReview">نقد و نظر شخصی</label>
+                    <textarea id="bookReview" rows="4"
+                        placeholder="برداشت، حس و حال یا نکته‌ای که درباره این کتاب برایتان مهم بوده..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="checkbox-row">
+                        <input id="bookLiked" type="checkbox" />
+                        <span>جزو مورد علاقه‌هایم است (لایک)</span>
+                    </label>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" id="cancelModalBtn">انصراف</button>
+                    <button type="submit" class="btn-primary" id="saveEntryBtn">ذخیره</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script type="module">
+        import {createClient} from "https://esm.sh/@supabase/supabase-js@2";
+
+        const SUPABASE_URL = "https://cxshqjtmjgcxbjvfsixt.supabase.co";
+        const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_8Izx0GfmCfhz3S6uEr9ZDg_l1dv6_A8";
+        const TABLE_NAME = "book_reviews";
+
+        const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+        let entries = [];
+        let currentFilter = "all";
+        let currentSearch = "";
+
+        const entriesGrid = document.getElementById("entriesGrid");
+        const statusBanner = document.getElementById("statusBanner");
+        const modalBackdrop = document.getElementById("modalBackdrop");
+        const entryForm = document.getElementById("entryForm");
+        const modalTitle = document.getElementById("modalTitle");
+        const entryIdInput = document.getElementById("entryId");
+        const bookTitleInput = document.getElementById("bookTitle");
+        const bookAuthorInput = document.getElementById("bookAuthor");
+        const bookRatingInput = document.getElementById("bookRating");
+        const bookReviewInput = document.getElementById("bookReview");
+        const bookLikedInput = document.getElementById("bookLiked");
+        const searchInput = document.getElementById("searchInput");
+
+        function showStatus(message, type = "") {
+            statusBanner.textContent = message;
+            statusBanner.className = `status-banner show ${type}`.trim();
+        }
+
+        function hideStatus() {
+            statusBanner.className = "status-banner";
+            statusBanner.textContent = "";
+        }
+
+        function renderStars(rating) {
+            const n = Math.min(5, Math.max(1, Number(rating) || 0));
+            return "★".repeat(n) + "☆".repeat(5 - n);
+        }
+
+        function setStarPicker(val) {
+            const num = Math.min(5, Math.max(1, Number(val) || 5));
+            bookRatingInput.value = String(num);
+            document.querySelectorAll(".star-choice").forEach((btn) => {
+                btn.classList.toggle("active", Number(btn.dataset.value) <= num);
+            });
+        }
+
+        function formatDate(iso) {
+            if (!iso) return "";
+            const d = new Date(iso);
+            if (Number.isNaN(d.getTime())) return "";
+            return d.toLocaleDateString("fa-IR");
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        function updateStats() {
+            document.getElementById("statTotal").textContent = entries.length.toLocaleString("fa-IR");
+            const likedCount = entries.filter((e) => Boolean(e.is_liked)).length;
+            document.getElementById("statLiked").textContent = likedCount.toLocaleString("fa-IR");
+
+            if (entries.length === 0) {
+                document.getElementById("statAvg").textContent = "۰.۰";
+                return;
+            }
+            const sum = entries.reduce((acc, item) => acc + (Number(item.rating) || 0), 0);
+            const avg = (sum / entries.length).toFixed(1);
+            document.getElementById("statAvg").textContent = Number(avg).toLocaleString("fa-IR");
+        }
+
+        function getFilteredEntries() {
+            return entries.filter((item) => {
+                if (currentFilter === "liked" && !item.is_liked) return false;
+                if (currentFilter === "top" && (Number(item.rating) || 0) < 4) return false;
+
+                if (currentSearch.trim()) {
+                    const q = currentSearch.trim().toLowerCase();
+                    const hay = `${item.title || ""} ${item.author || ""} ${item.review || ""}`.toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            });
+        }
+
+        function renderEntries() {
+            updateStats();
+            const filtered = getFilteredEntries();
+
+            if (filtered.length === 0) {
+                entriesGrid.innerHTML = `
+          <div class="empty-state">
+            <p>هنوز کتابی با این فیلتر ثبت نشده است.</p>
+          </div>
+        `;
+                return;
+            }
+
+            entriesGrid.innerHTML = filtered
+                .map(
+                    (item) => `
+          <article class="entry-card">
+            <div class="entry-top">
+              <div>
+                <div class="entry-title">${escapeHtml(item.title)}</div>
+                <div class="entry-author">${escapeHtml(item.author)}</div>
+              </div>
+              <button
+                type="button"
+                class="like-btn ${item.is_liked ? "liked" : ""}"
+                data-action="like"
+                data-id="${item.id}"
+                title="علاقه‌مندی"
+              >
+                ${item.is_liked ? "♥" : "♡"}
+              </button>
+            </div>
+
+            <div class="stars-display" aria-label="امتیاز ${item.rating} از ۵">
+              ${renderStars(item.rating)}
+            </div>
+
+            ${item.review
+                            ? `<div class="entry-review">${escapeHtml(item.review)}</div>`
+                            : `<div class="entry-author">بدون متن نقد</div>`
+                        }
+
+            <div class="entry-footer">
+              <span>${formatDate(item.created_at)}</span>
+              <div class="entry-actions">
+                <button type="button" class="mini-btn" data-action="edit" data-id="${item.id}">ویرایش</button>
+                <button type="button" class="mini-btn danger" data-action="delete" data-id="${item.id}">حذف</button>
+              </div>
+            </div>
+          </article>
+        `
+                )
+                .join("");
+        }
+
+        async function loadEntries() {
+            showStatus("در حال بارگذاری لیست کتاب‌ها از دیتابیس...");
+            const {data, error} = await supabase
+                .from(TABLE_NAME)
+                .select("*")
+                .order("created_at", {ascending: false});
+
+            if (error) {
+                showStatus(`خطا در دریافت اطلاعات: ${error.message}`, "error");
+                return;
+            }
+
+            entries = data || [];
+            hideStatus();
+            renderEntries();
+        }
+
+        function openModal(item = null) {
+            if (item) {
+                modalTitle.textContent = "ویرایش کتاب و نقد";
+                entryIdInput.value = item.id;
+                bookTitleInput.value = item.title || "";
+                bookAuthorInput.value = item.author || "";
+                setStarPicker(item.rating || 5);
+                bookReviewInput.value = item.review || "";
+                bookLikedInput.checked = Boolean(item.is_liked);
+            } else {
+                modalTitle.textContent = "ثبت کتاب جدید";
+                entryIdInput.value = "";
+                bookTitleInput.value = "";
+                bookAuthorInput.value = "";
+                setStarPicker(5);
+                bookReviewInput.value = "";
+                bookLikedInput.checked = false;
+            }
+            modalBackdrop.classList.add("open");
+            bookTitleInput.focus();
+        }
+
+        function closeModal() {
+            modalBackdrop.classList.remove("open");
+        }
+
+        document.getElementById("openAddModalBtn").addEventListener("click", () => openModal(null));
+        document.getElementById("closeModalBtn").addEventListener("click", closeModal);
+        document.getElementById("cancelModalBtn").addEventListener("click", closeModal);
+
+        modalBackdrop.addEventListener("click", (e) => {
+            if (e.target === modalBackdrop) closeModal();
+        });
+
+        document.getElementById("starPicker").addEventListener("click", (e) => {
+            const btn = e.target.closest(".star-choice");
+            if (btn) setStarPicker(btn.dataset.value);
+        });
+
+        entryForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const id = entryIdInput.value;
+            const payload = {
+                title: bookTitleInput.value.trim(),
+                author: bookAuthorInput.value.trim(),
+                rating: Number(bookRatingInput.value) || 5,
+                review: bookReviewInput.value.trim(),
+                is_liked: bookLikedInput.checked
+            };
+
+            if (!payload.title || !payload.author) return;
+
+            closeModal();
+            showStatus("در حال ذخیره تغییرات در دیتابیس...");
+
+            if (id) {
+                const {error} = await supabase.from(TABLE_NAME).update(payload).eq("id", id);
+                if (error) {
+                    showStatus(`خطا در ویرایش: ${error.message}`, "error");
+                    return;
+                }
+                showStatus("تغییرات با موفقیت ذخیره شد.", "success");
+            } else {
+                const {error} = await supabase.from(TABLE_NAME).insert([payload]);
+                if (error) {
+                    showStatus(`خطا در ثبت کتاب: ${error.message}`, "error");
+                    return;
+                }
+                showStatus("کتاب جدید با موفقیت ثبت شد.", "success");
+            }
+
+            await loadEntries();
+        });
+
+        entriesGrid.addEventListener("click", async (e) => {
+            const btn = e.target.closest("button[data-action]");
+            if (!btn) return;
+            const action = btn.dataset.action;
+            const id = btn.dataset.id;
+            const item = entries.find((x) => String(x.id) === String(id));
+            if (!item) return;
+
+            if (action === "edit") {
+                openModal(item);
+            } else if (action === "like") {
+                const nextLiked = !item.is_liked;
+                const {error} = await supabase
+                    .from(TABLE_NAME)
+                    .update({is_liked: nextLiked})
+                    .eq("id", id);
+
+                if (error) {
+                    showStatus(`خطا در بروزرسانی لایک: ${error.message}`, "error");
+                    return;
+                }
+                item.is_liked = nextLiked;
+                renderEntries();
+            } else if (action === "delete") {
+                if (!confirm(`«${item.title}» حذف شود؟`)) return;
+                const {error} = await supabase.from(TABLE_NAME).delete().eq("id", id);
+                if (error) {
+                    showStatus(`خطا در حذف: ${error.message}`, "error");
+                    return;
+                }
+                showStatus("مورد حذف شد.", "success");
+                await loadEntries();
+            }
+        });
+
+        document.querySelectorAll(".filter-pill").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                document.querySelectorAll(".filter-pill").forEach((b) => b.classList.remove("active"));
+                btn.classList.add("active");
+                currentFilter = btn.dataset.filter;
+                renderEntries();
+            });
+        });
+
+        searchInput.addEventListener("input", (e) => {
+            currentSearch = e.target.value;
+            renderEntries();
+        });
+
+        document.getElementById("exportJsonBtn").addEventListener("click", () => {
+            const blob = new Blob([JSON.stringify(entries, null, 2)], {type: "application/json"});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "book-diary-backup.json";
+            a.click();
+            URL.revokeObjectURL(url);
+        });
+
+        setStarPicker(5);
+        loadEntries();
+    </script>
+</body>
+
+</html>
