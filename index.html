@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>دفترچه کتاب‌ها — نقد، امتیاز و لیست مطالعه کاربران</title>
+  <title>دفترچه کتاب‌ها — ورود و جستجوی لیست کاربران</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -34,6 +34,67 @@
       color: var(--text);
       min-height: 100vh;
       line-height: 1.6;
+    }
+
+    /* Gate Screen (First view before sign-in) */
+    .auth-gate {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 26px 22px;
+      box-shadow: 0 20px 45px rgba(2, 6, 23, 0.45);
+    }
+
+    .auth-card-header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .auth-card-header h1 {
+      font-size: 22px;
+      margin-bottom: 6px;
+    }
+
+    .auth-card-header p {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .auth-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .auth-tab {
+      flex: 1;
+      justify-content: center;
+    }
+
+    .auth-tab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #082f49;
+      font-weight: bold;
+    }
+
+    /* Main App */
+    .app-shell {
+      display: none;
+    }
+
+    .app-shell.active {
+      display: block;
     }
 
     .container {
@@ -119,11 +180,43 @@
       color: #fff;
     }
 
+    .account-search-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+
+    .account-search-box label {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .account-search-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .account-search-row input {
+      flex: 1;
+      min-width: 220px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+    }
+
     .stats-bar {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
       gap: 12px;
-      margin-bottom: 22px;
+      margin-bottom: 20px;
     }
 
     .stat-box {
@@ -149,19 +242,8 @@
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
-      margin-bottom: 24px;
+      margin-bottom: 22px;
       align-items: center;
-    }
-
-    .toolbar input {
-      flex: 1;
-      min-width: 240px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 10px 14px;
-      border-radius: 10px;
-      font-size: 14px;
     }
 
     .filter-pill.active {
@@ -256,12 +338,6 @@
       background: var(--user-pill-bg);
       color: #cbd5e1;
       border: 1px solid rgba(148, 163, 184, 0.25);
-      cursor: pointer;
-    }
-
-    .account-tag:hover {
-      border-color: var(--accent);
-      color: var(--accent);
     }
 
     .like-btn {
@@ -374,7 +450,7 @@
       color: var(--muted);
     }
 
-    /* Modals */
+    /* Entry Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -410,19 +486,6 @@
 
     .modal-header h2 {
       font-size: 18px;
-    }
-
-    .auth-tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 16px;
-    }
-
-    .auth-tab.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #082f49;
-      font-weight: bold;
     }
 
     .form-group {
@@ -545,72 +608,25 @@
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div class="brand">
+  <!-- First-step Auth Screen -->
+  <section id="authGate" class="auth-gate">
+    <div class="auth-card">
+      <div class="auth-card-header">
         <h1>📖 دفترچه کتاب‌ها</h1>
-        <p>مشاهده و جستجوی لیست کتاب‌های کاربران، امتیاز از ۵ (با نیم‌امتیاز) و نقد شخصی</p>
+        <p>برای ورود به محیط کاربری، ابتدا وارد حساب خود شوید یا حساب جدید بسازید</p>
       </div>
-      <div class="header-actions">
-        <span id="currentUserChip" class="current-user-chip">حالت بازدیدکننده (فقط مشاهده)</span>
-        <button id="authBtn" type="button">ورود / ساخت حساب</button>
-        <button id="openAddModalBtn" class="btn-primary" type="button">+ ثبت کتاب</button>
-        <button id="exportJsonBtn" type="button">خروجی JSON</button>
-      </div>
-    </header>
 
-    <section class="stats-bar">
-      <div class="stat-box">
-        <span>خوانده‌شده</span>
-        <strong id="statRead">0</strong>
-      </div>
-      <div class="stat-box">
-        <span>خوانده خواهد شد</span>
-        <strong id="statToRead">0</strong>
-      </div>
-      <div class="stat-box">
-        <span>میانگین امتیاز</span>
-        <strong id="statAvg">0.0</strong>
-      </div>
-      <div class="stat-box">
-        <span>مورد علاقه‌ها</span>
-        <strong id="statLiked">0</strong>
-      </div>
-    </section>
-
-    <section class="toolbar">
-      <input
-        id="searchInput"
-        type="search"
-        placeholder="جستجو در نام اکانت، نام کتاب، نویسنده یا نقد..."
-      />
-      <button class="filter-pill active" data-filter="all" type="button">همه</button>
-      <button class="filter-pill" data-filter="mine" id="mineFilterBtn" type="button">👤 لیست من</button>
-      <button class="filter-pill" data-filter="read" type="button">✓ خوانده‌شده</button>
-      <button class="filter-pill" data-filter="to_read" type="button">📌 خوانده خواهد شد</button>
-      <button class="filter-pill" data-filter="liked" type="button">❤️ مورد علاقه‌ها</button>
-    </section>
-
-    <div id="statusBanner" class="status-banner"></div>
-
-    <main id="entriesGrid" class="entries-grid"></main>
-  </div>
-
-  <!-- Auth Modal -->
-  <div id="authModalBackdrop" class="modal-backdrop">
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
-      <div class="modal-header">
-        <h2 id="authModalTitle">ورود به حساب کاربری</h2>
-        <button id="closeAuthModalBtn" type="button">✕</button>
-      </div>
       <div class="auth-tabs">
         <button type="button" class="auth-tab active" data-auth-mode="login">ورود</button>
-        <button type="button" class="auth-tab" data-auth-mode="signup">ساخت حساب جدید</button>
+        <button type="button" class="auth-tab" data-auth-mode="signup">ساخت حساب</button>
       </div>
+
+      <div id="gateStatus" class="status-banner"></div>
+
       <form id="authForm">
         <div class="form-group" id="usernameGroup" style="display:none;">
-          <label for="authUsername">نام اکانت (برای نمایش و جستجوی لیست شما) *</label>
-          <input id="authUsername" type="text" placeholder="مثلاً: sina یا book_lover" />
+          <label for="authUsername">نام اکانت (برای جستجوی لیست شما) *</label>
+          <input id="authUsername" type="text" placeholder="مثلاً: sina" />
         </div>
         <div class="form-group">
           <label for="authEmail">ایمیل *</label>
@@ -621,10 +637,72 @@
           <input id="authPassword" type="password" required minlength="6" placeholder="حداقل ۶ کاراکتر" />
         </div>
         <div class="modal-footer">
-          <button type="button" id="cancelAuthModalBtn">انصراف</button>
-          <button type="submit" class="btn-primary" id="submitAuthBtn">ورود</button>
+          <button type="submit" class="btn-primary" id="submitAuthBtn" style="width:100%; justify-content:center;">
+            ورود به حساب
+          </button>
         </div>
       </form>
+    </div>
+  </section>
+
+  <!-- Main Workspace (Shown after sign-in) -->
+  <div id="appShell" class="app-shell">
+    <div class="container">
+      <header>
+        <div class="brand">
+          <h1>📖 دفترچه کتاب‌ها</h1>
+          <p>جستجوی نام اکانت برای دیدن لیست کتاب‌های خوانده‌شده و «خوانده خواهد شد»</p>
+        </div>
+        <div class="header-actions">
+          <span id="currentUserChip" class="current-user-chip"></span>
+          <button id="openAddModalBtn" class="btn-primary" type="button">+ ثبت کتاب</button>
+          <button id="exportJsonBtn" type="button">خروجی JSON</button>
+          <button id="logoutBtn" type="button">خروج</button>
+        </div>
+      </header>
+
+      <section class="account-search-box">
+        <label for="accountSearchInput">جستجوی نام اکانت (تا نام اکانت را وارد نکنید لیستی نمایش داده نمی‌شود)</label>
+        <div class="account-search-row">
+          <input
+            id="accountSearchInput"
+            type="search"
+            placeholder="نام اکانت را بنویسید؛ مثلاً: sina"
+          />
+          <button type="button" id="myAccountBtn">نمایش اکانت من</button>
+          <button type="button" id="clearAccountBtn">پاک کردن</button>
+        </div>
+      </section>
+
+      <section class="stats-bar">
+        <div class="stat-box">
+          <span>خوانده‌شده</span>
+          <strong id="statRead">0</strong>
+        </div>
+        <div class="stat-box">
+          <span>خوانده خواهد شد</span>
+          <strong id="statToRead">0</strong>
+        </div>
+        <div class="stat-box">
+          <span>میانگین امتیاز</span>
+          <strong id="statAvg">0.0</strong>
+        </div>
+        <div class="stat-box">
+          <span>مورد علاقه‌ها</span>
+          <strong id="statLiked">0</strong>
+        </div>
+      </section>
+
+      <section class="toolbar">
+        <button class="filter-pill active" data-filter="all" type="button">همه کتاب‌های این اکانت</button>
+        <button class="filter-pill" data-filter="read" type="button">✓ خوانده‌شده</button>
+        <button class="filter-pill" data-filter="to_read" type="button">📌 خوانده خواهد شد</button>
+        <button class="filter-pill" data-filter="liked" type="button">❤️ مورد علاقه‌ها</button>
+      </section>
+
+      <div id="statusBanner" class="status-banner"></div>
+
+      <main id="entriesGrid" class="entries-grid"></main>
     </div>
   </div>
 
@@ -696,17 +774,11 @@
     let currentUser = null;
     let authMode = "login";
     let currentFilter = "all";
-    let currentSearch = "";
+    let accountQuery = "";
 
-    const entriesGrid = document.getElementById("entriesGrid");
-    const statusBanner = document.getElementById("statusBanner");
-    const currentUserChip = document.getElementById("currentUserChip");
-    const authBtn = document.getElementById("authBtn");
-    const openAddModalBtn = document.getElementById("openAddModalBtn");
-    const mineFilterBtn = document.getElementById("mineFilterBtn");
-
-    const authModalBackdrop = document.getElementById("authModalBackdrop");
-    const authModalTitle = document.getElementById("authModalTitle");
+    const authGate = document.getElementById("authGate");
+    const appShell = document.getElementById("appShell");
+    const gateStatus = document.getElementById("gateStatus");
     const authForm = document.getElementById("authForm");
     const usernameGroup = document.getElementById("usernameGroup");
     const authUsernameInput = document.getElementById("authUsername");
@@ -714,6 +786,15 @@
     const authPasswordInput = document.getElementById("authPassword");
     const submitAuthBtn = document.getElementById("submitAuthBtn");
 
+    const currentUserChip = document.getElementById("currentUserChip");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const openAddModalBtn = document.getElementById("openAddModalBtn");
+    const accountSearchInput = document.getElementById("accountSearchInput");
+    const myAccountBtn = document.getElementById("myAccountBtn");
+    const clearAccountBtn = document.getElementById("clearAccountBtn");
+
+    const entriesGrid = document.getElementById("entriesGrid");
+    const statusBanner = document.getElementById("statusBanner");
     const modalBackdrop = document.getElementById("modalBackdrop");
     const entryForm = document.getElementById("entryForm");
     const modalTitle = document.getElementById("modalTitle");
@@ -727,7 +808,6 @@
     const starPicker = document.getElementById("starPicker");
     const bookReviewInput = document.getElementById("bookReview");
     const bookLikedInput = document.getElementById("bookLiked");
-    const searchInput = document.getElementById("searchInput");
 
     function normalizeStatus(status) {
       return status === "to_read" ? "to_read" : "read";
@@ -759,26 +839,14 @@
       return String(item.user_id) === String(currentUser.id);
     }
 
-    function syncAuthUi() {
-      if (currentUser) {
-        const uname = getActiveUsername(currentUser);
-        currentUserChip.textContent = `حساب: @${uname}`;
-        authBtn.textContent = "خروج";
-        openAddModalBtn.disabled = false;
-        mineFilterBtn.style.display = "inline-flex";
-      } else {
-        currentUserChip.textContent = "حالت بازدیدکننده (فقط مشاهده)";
-        authBtn.textContent = "ورود / ساخت حساب";
-        openAddModalBtn.disabled = true;
-        mineFilterBtn.style.display = "none";
-        if (currentFilter === "mine") {
-          currentFilter = "all";
-          document.querySelectorAll(".filter-pill").forEach((b) => {
-            b.classList.toggle("active", b.dataset.filter === "all");
-          });
-        }
-      }
-      renderEntries();
+    function showGateStatus(message, type = "") {
+      gateStatus.textContent = message;
+      gateStatus.className = `status-banner show ${type}`.trim();
+    }
+
+    function hideGateStatus() {
+      gateStatus.className = "status-banner";
+      gateStatus.textContent = "";
     }
 
     function showStatus(message, type = "") {
@@ -789,6 +857,33 @@
     function hideStatus() {
       statusBanner.className = "status-banner";
       statusBanner.textContent = "";
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      const isSignup = mode === "signup";
+      document.querySelectorAll(".auth-tab").forEach((t) => {
+        t.classList.toggle("active", t.dataset.authMode === mode);
+      });
+      usernameGroup.style.display = isSignup ? "block" : "none";
+      authUsernameInput.required = isSignup;
+      submitAuthBtn.textContent = isSignup ? "ساخت حساب و ورود" : "ورود به حساب";
+      hideGateStatus();
+    }
+
+    function syncScreenState() {
+      if (currentUser) {
+        authGate.style.display = "none";
+        appShell.classList.add("active");
+        const uname = getActiveUsername(currentUser);
+        currentUserChip.textContent = `حساب فعال: @${uname}`;
+      } else {
+        appShell.classList.remove("active");
+        authGate.style.display = "flex";
+        accountQuery = "";
+        accountSearchInput.value = "";
+      }
+      renderEntries();
     }
 
     function renderStarsHtml(rating) {
@@ -859,20 +954,22 @@
         .replace(/"/g, "&quot;");
     }
 
-    function getFilteredEntries() {
+    function getAccountMatchedEntries() {
+      const cleanQ = accountQuery.trim().toLowerCase().replace(/^@+/, "");
+      if (!cleanQ) return [];
       return entries.filter((item) => {
+        const uname = (item.username || "").toLowerCase();
+        return uname.includes(cleanQ);
+      });
+    }
+
+    function getFilteredEntries() {
+      const accountItems = getAccountMatchedEntries();
+      return accountItems.filter((item) => {
         const st = normalizeStatus(item.status);
-        if (currentFilter === "mine" && !canModifyItem(item)) return false;
         if (currentFilter === "read" && st !== "read") return false;
         if (currentFilter === "to_read" && st !== "to_read") return false;
         if (currentFilter === "liked" && !item.is_liked) return false;
-
-        if (currentSearch.trim()) {
-          const q = currentSearch.trim().toLowerCase().replace(/^@+/, "");
-          const uname = (item.username || "کاربر").toLowerCase();
-          const hay = `${uname} ${item.title || ""} ${item.author || ""} ${item.review || ""}`.toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
         return true;
       });
     }
@@ -896,13 +993,24 @@
     }
 
     function renderEntries() {
+      const cleanQ = accountQuery.trim().replace(/^@+/, "");
+      if (!cleanQ) {
+        updateStats([]);
+        entriesGrid.innerHTML = `
+          <div class="empty-state">
+            <p>برای مشاهده لیست کتاب‌ها، نام یک اکانت را در کادر جستجوی نام اکانت وارد کنید.</p>
+          </div>
+        `;
+        return;
+      }
+
       const filtered = getFilteredEntries();
       updateStats(filtered);
 
       if (filtered.length === 0) {
         entriesGrid.innerHTML = `
           <div class="empty-state">
-            <p>کتابی با این جستجو یا فیلتر پیدا نشد.</p>
+            <p>کتابی برای اکانت «@${escapeHtml(cleanQ)}» با این فیلتر پیدا نشد.</p>
           </div>
         `;
         return;
@@ -924,7 +1032,7 @@
                 <div class="entry-author">${escapeHtml(item.author)}</div>
                 <div class="meta-badges">
                   <span class="status-tag">${isToRead ? "📌 خوانده خواهد شد" : "✓ خوانده‌شده"}</span>
-                  <span class="account-tag" data-account="${escapeHtml(uname)}" title="جستجوی لیست این اکانت">@${escapeHtml(uname)}</span>
+                  <span class="account-tag">@${escapeHtml(uname)}</span>
                 </div>
               </div>
               <button
@@ -933,7 +1041,7 @@
                 data-action="like"
                 data-id="${item.id}"
                 ${owned ? "" : "disabled"}
-                title="${owned ? "علاقه‌مندی" : "فقط صاحب حساب می‌تواند لایک کند"}"
+                title="${owned ? "علاقه‌مندی" : "فقط صاحب این اکانت می‌تواند لایک کند"}"
               >
                 ${item.is_liked ? "♥" : "♡"}
               </button>
@@ -985,7 +1093,7 @@
     }
 
     async function loadEntries() {
-      showStatus("در حال بارگذاری لیست کتاب‌ها از دیتابیس...");
+      showStatus("در حال بارگذاری اطلاعات از دیتابیس...");
       const { data, error } = await supabase
         .from(TABLE_NAME)
         .select("*")
@@ -1000,44 +1108,6 @@
       hideStatus();
       renderEntries();
     }
-
-    function setAuthMode(mode) {
-      authMode = mode;
-      const isSignup = mode === "signup";
-      document.querySelectorAll(".auth-tab").forEach((t) => {
-        t.classList.toggle("active", t.dataset.authMode === mode);
-      });
-      usernameGroup.style.display = isSignup ? "block" : "none";
-      authUsernameInput.required = isSignup;
-      authModalTitle.textContent = isSignup ? "ساخت حساب کاربری جدید" : "ورود به حساب کاربری";
-      submitAuthBtn.textContent = isSignup ? "ثبت‌نام" : "ورود";
-    }
-
-    function openAuthModal() {
-      setAuthMode("login");
-      authModalBackdrop.classList.add("open");
-      authEmailInput.focus();
-    }
-
-    function closeAuthModal() {
-      authModalBackdrop.classList.remove("open");
-      authForm.reset();
-    }
-
-    authBtn.addEventListener("click", async () => {
-      if (currentUser) {
-        await supabase.auth.signOut();
-        showStatus("از حساب کاربری خارج شدید.", "success");
-        return;
-      }
-      openAuthModal();
-    });
-
-    document.getElementById("closeAuthModalBtn").addEventListener("click", closeAuthModal);
-    document.getElementById("cancelAuthModalBtn").addEventListener("click", closeAuthModal);
-    authModalBackdrop.addEventListener("click", (e) => {
-      if (e.target === authModalBackdrop) closeAuthModal();
-    });
 
     document.querySelectorAll(".auth-tab").forEach((tab) => {
       tab.addEventListener("click", () => setAuthMode(tab.dataset.authMode));
@@ -1059,31 +1129,32 @@
           }
         });
         if (error) {
-          showStatus(`خطا در ثبت‌نام: ${error.message}`, "error");
+          showGateStatus(`خطا در ثبت‌نام: ${error.message}`, "error");
           return;
         }
-        closeAuthModal();
         if (data.session) {
-          showStatus(`حساب @${cleanUsername} ساخته شد و وارد شدید.`, "success");
+          authForm.reset();
+          hideGateStatus();
         } else {
-          showStatus("ثبت‌نام انجام شد. اگر تایید ایمیل فعال است، ایمیل خود را تایید کرده و سپس وارد شوید.", "success");
+          showGateStatus("ثبت‌نام انجام شد. ایمیل خود را تایید کنید و سپس وارد شوید.", "success");
         }
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) {
-          showStatus(`خطا در ورود: ${error.message}`, "error");
+          showGateStatus(`خطا در ورود: ${error.message}`, "error");
           return;
         }
-        closeAuthModal();
-        showStatus("با موفقیت وارد حساب کاربری شدید.", "success");
+        authForm.reset();
+        hideGateStatus();
       }
     });
 
+    logoutBtn.addEventListener("click", async () => {
+      await supabase.auth.signOut();
+    });
+
     function openModal(item = null) {
-      if (!currentUser) {
-        openAuthModal();
-        return;
-      }
+      if (!currentUser) return;
       if (item) {
         modalTitle.textContent = "ویرایش کتاب";
         entryIdInput.value = item.id;
@@ -1128,13 +1199,11 @@
 
     entryForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!currentUser) {
-        openAuthModal();
-        return;
-      }
+      if (!currentUser) return;
 
       const id = entryIdInput.value;
       const status = normalizeStatus(bookStatusInput.value);
+      const uname = getActiveUsername(currentUser);
       const payload = {
         title: bookTitleInput.value.trim(),
         author: bookAuthorInput.value.trim(),
@@ -1143,12 +1212,14 @@
         review: bookReviewInput.value.trim(),
         is_liked: bookLikedInput.checked,
         user_id: currentUser.id,
-        username: getActiveUsername(currentUser)
+        username: uname
       };
 
       if (!payload.title || !payload.author) return;
 
       closeModal();
+      accountQuery = uname;
+      accountSearchInput.value = uname;
       showStatus("در حال ذخیره تغییرات در دیتابیس...");
 
       if (id) {
@@ -1175,15 +1246,6 @@
     });
 
     entriesGrid.addEventListener("click", async (e) => {
-      const accountEl = e.target.closest("[data-account]");
-      if (accountEl) {
-        const acc = accountEl.dataset.account;
-        searchInput.value = acc;
-        currentSearch = acc;
-        renderEntries();
-        return;
-      }
-
       const btn = e.target.closest("button[data-action]");
       if (!btn || btn.disabled) return;
       const action = btn.dataset.action;
@@ -1234,8 +1296,22 @@
       });
     });
 
-    searchInput.addEventListener("input", (e) => {
-      currentSearch = e.target.value;
+    accountSearchInput.addEventListener("input", (e) => {
+      accountQuery = e.target.value;
+      renderEntries();
+    });
+
+    myAccountBtn.addEventListener("click", () => {
+      if (!currentUser) return;
+      const uname = getActiveUsername(currentUser);
+      accountQuery = uname;
+      accountSearchInput.value = uname;
+      renderEntries();
+    });
+
+    clearAccountBtn.addEventListener("click", () => {
+      accountQuery = "";
+      accountSearchInput.value = "";
       renderEntries();
     });
 
@@ -1250,9 +1326,12 @@
       URL.revokeObjectURL(url);
     });
 
-    supabase.auth.onAuthStateChange((_event, session) => {
+    supabase.auth.onAuthStateChange(async (_event, session) => {
       currentUser = session?.user || null;
-      syncAuthUi();
+      syncScreenState();
+      if (currentUser) {
+        await loadEntries();
+      }
     });
 
     initStarPicker();
@@ -1260,8 +1339,10 @@
 
     const { data: sessionData } = await supabase.auth.getSession();
     currentUser = sessionData?.session?.user || null;
-    syncAuthUi();
-    await loadEntries();
+    syncScreenState();
+    if (currentUser) {
+      await loadEntries();
+    }
   </script>
 </body>
 </html>
