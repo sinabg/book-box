@@ -192,22 +192,65 @@
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
+      align-items: stretch;
     }
 
-    .account-search-row input,
-    .book-search-input {
+    .search-clear-wrap {
+      position: relative;
       flex: 1;
       min-width: 220px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 10px 14px;
-      border-radius: 10px;
-      font-size: 14px;
+      display: flex;
+      align-items: center;
     }
 
-    .book-search-input {
+    .search-clear-wrap input {
+      width: 100%;
+      padding: 10px 14px 10px 36px;
+      border-radius: 10px;
+      font-size: 14px;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .account-search-row .search-clear-wrap input {
+      background: var(--bg);
+    }
+
+    .toolbar .search-clear-wrap input {
       background: var(--surface);
+    }
+
+    .search-clear-wrap input::-webkit-search-cancel-button {
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .search-clear-btn {
+      position: absolute;
+      left: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      border: none;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.16);
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .search-clear-btn.visible {
+      display: inline-flex;
+    }
+
+    .search-clear-btn:hover:not(:disabled) {
+      background: rgba(148, 163, 184, 0.28);
+      color: var(--text);
     }
 
     .stats-bar {
@@ -663,11 +706,14 @@
       <section class="account-search-box">
         <label for="accountSearchInput">جستجوی اکانت دیگر (فقط زمانی که می‌خواهید لیست اکانت دیگری را ببینید)</label>
         <div class="account-search-row">
-          <input
-            id="accountSearchInput"
-            type="search"
-            placeholder="نام اکانت دیگری را بنویسید..."
-          />
+          <div class="search-clear-wrap">
+            <input
+              id="accountSearchInput"
+              type="search"
+              placeholder="نام اکانت دیگری را بنویسید..."
+            />
+            <button type="button" id="clearAccountSearchBtn" class="search-clear-btn" aria-label="پاک کردن جستجوی اکانت">✕</button>
+          </div>
           <button type="button" id="myAccountBtn">لیست من</button>
         </div>
       </section>
@@ -696,12 +742,14 @@
       </section>
 
       <section class="toolbar">
-        <input
-          id="bookSearchInput"
-          class="book-search-input"
-          type="search"
-          placeholder="جستجو در نام کتاب، نویسنده یا متن نقد..."
-        />
+        <div class="search-clear-wrap">
+          <input
+            id="bookSearchInput"
+            type="search"
+            placeholder="جستجو در نام کتاب، نویسنده یا متن نقد..."
+          />
+          <button type="button" id="clearBookSearchBtn" class="search-clear-btn" aria-label="پاک کردن جستجوی کتاب">✕</button>
+        </div>
         <button id="openAddModalBtn" class="btn-primary" type="button">+ ثبت کتاب</button>
         <button class="filter-pill active" data-filter="all" type="button">همه</button>
         <button class="filter-pill" data-filter="read" type="button">✓ خوانده‌شده</button>
@@ -799,8 +847,10 @@
       const logoutBtn = document.getElementById("logoutBtn");
       const openAddModalBtn = document.getElementById("openAddModalBtn");
       const accountSearchInput = document.getElementById("accountSearchInput");
+      const clearAccountSearchBtn = document.getElementById("clearAccountSearchBtn");
       const myAccountBtn = document.getElementById("myAccountBtn");
       const bookSearchInput = document.getElementById("bookSearchInput");
+      const clearBookSearchBtn = document.getElementById("clearBookSearchBtn");
 
       const entriesGrid = document.getElementById("entriesGrid");
       const statusBanner = document.getElementById("statusBanner");
@@ -817,6 +867,16 @@
       const starPicker = document.getElementById("starPicker");
       const bookReviewInput = document.getElementById("bookReview");
       const bookLikedInput = document.getElementById("bookLiked");
+
+      function syncClearButton(inputEl, clearBtnEl) {
+        if (!inputEl || !clearBtnEl) return;
+        clearBtnEl.classList.toggle("visible", inputEl.value.length > 0);
+      }
+
+      function syncAllSearchClearButtons() {
+        syncClearButton(accountSearchInput, clearAccountSearchBtn);
+        syncClearButton(bookSearchInput, clearBookSearchBtn);
+      }
 
       function showGateStatus(message, type) {
         gateStatus.textContent = message;
@@ -921,6 +981,7 @@
         viewMode = "mine";
         accountQuery = "";
         accountSearchInput.value = "";
+        syncAllSearchClearButtons();
         renderEntries();
       }
 
@@ -943,6 +1004,7 @@
           accountSearchInput.value = "";
           bookSearchInput.value = "";
         }
+        syncAllSearchClearButtons();
         renderEntries();
       }
 
@@ -1430,6 +1492,15 @@
       accountSearchInput.addEventListener("input", function (e) {
         viewMode = "search";
         accountQuery = e.target.value;
+        syncClearButton(accountSearchInput, clearAccountSearchBtn);
+        renderEntries();
+      });
+
+      clearAccountSearchBtn.addEventListener("click", function () {
+        viewMode = "search";
+        accountQuery = "";
+        accountSearchInput.value = "";
+        syncClearButton(accountSearchInput, clearAccountSearchBtn);
         renderEntries();
       });
 
@@ -1439,6 +1510,14 @@
 
       bookSearchInput.addEventListener("input", function (e) {
         bookSearchQuery = e.target.value;
+        syncClearButton(bookSearchInput, clearBookSearchBtn);
+        renderEntries();
+      });
+
+      clearBookSearchBtn.addEventListener("click", function () {
+        bookSearchQuery = "";
+        bookSearchInput.value = "";
+        syncClearButton(bookSearchInput, clearBookSearchBtn);
         renderEntries();
       });
 
@@ -1457,6 +1536,7 @@
 
       initStarPicker();
       setStarPicker(5);
+      syncAllSearchClearButtons();
 
       if (supabaseClient) {
         supabaseClient.auth.onAuthStateChange(function (_event, session) {
