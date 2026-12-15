@@ -218,7 +218,7 @@
 
     .stats-bar {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
       gap: 12px;
       margin-bottom: 20px;
     }
@@ -332,6 +332,12 @@
       background: var(--badge-bg);
       color: var(--accent);
       border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    .status-tag.reading {
+      background: rgba(251, 191, 36, 0.14);
+      color: #fde68a;
+      border-color: rgba(251, 191, 36, 0.35);
     }
 
     .account-tag {
@@ -656,7 +662,6 @@
         </div>
         <div class="header-actions">
           <span id="currentUserChip" class="current-user-chip"></span>
-          <button id="openAddModalBtn" class="btn-primary" type="button">+ ثبت کتاب</button>
           <button id="exportJsonBtn" type="button">خروجی JSON</button>
           <button id="logoutBtn" type="button">خروج</button>
         </div>
@@ -681,6 +686,10 @@
           <strong id="statRead">0</strong>
         </div>
         <div class="stat-box">
+          <span>در حال خوندن</span>
+          <strong id="statReading">0</strong>
+        </div>
+        <div class="stat-box">
           <span>خوانده خواهد شد</span>
           <strong id="statToRead">0</strong>
         </div>
@@ -701,8 +710,10 @@
           type="search"
           placeholder="جستجو در نام کتاب، نویسنده یا متن نقد..."
         />
+        <button id="openAddModalBtn" class="btn-primary" type="button">+ ثبت کتاب</button>
         <button class="filter-pill active" data-filter="all" type="button">همه</button>
         <button class="filter-pill" data-filter="read" type="button">✓ خوانده‌شده</button>
+        <button class="filter-pill" data-filter="reading" type="button">📖 در حال خوندن</button>
         <button class="filter-pill" data-filter="to_read" type="button">📌 خوانده خواهد شد</button>
         <button class="filter-pill" data-filter="liked" type="button">❤️ مورد علاقه‌ها</button>
       </section>
@@ -733,6 +744,7 @@
           <label for="bookStatus">وضعیت کتاب *</label>
           <select id="bookStatus">
             <option value="read">خوانده‌شده</option>
+            <option value="reading">در حال خوندن</option>
             <option value="to_read">خوانده خواهد شد</option>
           </select>
         </div>
@@ -866,7 +878,16 @@
       }
 
       function normalizeStatus(status) {
-        return status === "to_read" ? "to_read" : "read";
+        if (status === "to_read") return "to_read";
+        if (status === "reading") return "reading";
+        return "read";
+      }
+
+      function statusBadgeInfo(status) {
+        const st = normalizeStatus(status);
+        if (st === "reading") return { text: "📖 در حال خوندن", cls: "reading" };
+        if (st === "to_read") return { text: "📌 خوانده خواهد شد", cls: "" };
+        return { text: "✓ خوانده‌شده", cls: "" };
       }
 
       function normalizeRating(val) {
@@ -994,8 +1015,8 @@
       }
 
       function syncRatingVisibility() {
-        const isToRead = bookStatusInput.value === "to_read";
-        ratingGroup.style.display = isToRead ? "none" : "block";
+        const isUnrated = bookStatusInput.value !== "read";
+        ratingGroup.style.display = isUnrated ? "none" : "block";
       }
 
       function formatDate(iso) {
@@ -1033,6 +1054,7 @@
         return baseItems.filter(function (item) {
           const st = normalizeStatus(item.status);
           if (currentFilter === "read" && st !== "read") return false;
+          if (currentFilter === "reading" && st !== "reading") return false;
           if (currentFilter === "to_read" && st !== "to_read") return false;
           if (currentFilter === "liked" && !item.is_liked) return false;
 
@@ -1054,6 +1076,9 @@
         const readItems = visibleList.filter(function (e) {
           return normalizeStatus(e.status) === "read";
         });
+        const readingItems = visibleList.filter(function (e) {
+          return normalizeStatus(e.status) === "reading";
+        });
         const toReadItems = visibleList.filter(function (e) {
           return normalizeStatus(e.status) === "to_read";
         });
@@ -1062,6 +1087,7 @@
         }).length;
 
         document.getElementById("statRead").textContent = readItems.length.toLocaleString("fa-IR");
+        document.getElementById("statReading").textContent = readingItems.length.toLocaleString("fa-IR");
         document.getElementById("statToRead").textContent = toReadItems.length.toLocaleString("fa-IR");
         document.getElementById("statLiked").textContent = likedCount.toLocaleString("fa-IR");
 
@@ -1097,7 +1123,8 @@
         entriesGrid.innerHTML = filtered
           .map(function (item) {
             const st = normalizeStatus(item.status);
-            const isToRead = st === "to_read";
+            const badge = statusBadgeInfo(st);
+            const isRated = st === "read";
             const r = normalizeRating(item.rating);
             const uname = item.username || "کاربر";
             const owned = canModifyItem(item);
@@ -1113,8 +1140,10 @@
               escapeHtml(item.author) +
               "</div>" +
               '<div class="meta-badges">' +
-              '<span class="status-tag">' +
-              (isToRead ? "📌 خوانده خواهد شد" : "✓ خوانده‌شده") +
+              '<span class="status-tag ' +
+              badge.cls +
+              '">' +
+              badge.text +
               "</span>" +
               '<span class="account-tag">@' +
               escapeHtml(uname) +
@@ -1133,7 +1162,7 @@
               (item.is_liked ? "♥" : "♡") +
               "</button>" +
               "</div>" +
-              (isToRead
+              (!isRated
                 ? ""
                 : '<div class="rating-row" aria-label="امتیاز ' +
                   r +
@@ -1144,7 +1173,7 @@
                   "</div></div>") +
               (item.review
                 ? '<div class="entry-review">' + escapeHtml(item.review) + "</div>"
-                : isToRead
+                : !isRated
                 ? ""
                 : '<div class="entry-author">بدون متن نقد</div>') +
               '<div class="entry-footer">' +
@@ -1153,7 +1182,7 @@
               "</span>" +
               (owned
                 ? '<div class="entry-actions">' +
-                  (isToRead
+                  (!isRated
                     ? '<button type="button" class="mini-btn mark-read" data-action="mark-read" data-id="' +
                       item.id +
                       '">خواندم</button>'
@@ -1271,7 +1300,11 @@
           entryIdInput.value = "";
           bookTitleInput.value = "";
           bookAuthorInput.value = "";
-          bookStatusInput.value = currentFilter === "to_read" ? "to_read" : "read";
+          if (currentFilter === "to_read" || currentFilter === "reading") {
+            bookStatusInput.value = currentFilter;
+          } else {
+            bookStatusInput.value = "read";
+          }
           setStarPicker(5);
           bookReviewInput.value = "";
           bookLikedInput.checked = false;
@@ -1312,7 +1345,7 @@
           title: bookTitleInput.value.trim(),
           author: bookAuthorInput.value.trim(),
           status: status,
-          rating: status === "to_read" ? 5 : normalizeRating(bookRatingInput.value),
+          rating: status !== "read" ? 5 : normalizeRating(bookRatingInput.value),
           review: bookReviewInput.value.trim(),
           is_liked: bookLikedInput.checked,
           user_id: currentUser.id,
