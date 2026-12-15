@@ -669,7 +669,6 @@
             placeholder="نام اکانت دیگری را بنویسید..."
           />
           <button type="button" id="myAccountBtn">لیست من</button>
-          <button type="button" id="clearAccountBtn">پاک کردن</button>
         </div>
       </section>
 
@@ -801,7 +800,6 @@
       const openAddModalBtn = document.getElementById("openAddModalBtn");
       const accountSearchInput = document.getElementById("accountSearchInput");
       const myAccountBtn = document.getElementById("myAccountBtn");
-      const clearAccountBtn = document.getElementById("clearAccountBtn");
       const bookSearchInput = document.getElementById("bookSearchInput");
 
       const entriesGrid = document.getElementById("entriesGrid");
@@ -1437,13 +1435,6 @@
 
       myAccountBtn.addEventListener("click", function () {
         switchToMyList();
-      });
-
-      clearAccountBtn.addEventListener("click", function () {
-        viewMode = "search";
-        accountQuery = "";
-        accountSearchInput.value = "";
-        renderEntries();
       });
 
       bookSearchInput.addEventListener("input", function (e) {
