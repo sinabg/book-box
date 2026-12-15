@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>دفترچه کتاب‌ها</title>
+  <title>BookBox</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -620,7 +620,7 @@
   <section id="authGate" class="auth-gate">
     <div class="auth-card">
       <div class="auth-card-header">
-        <h1>📖 دفترچه کتاب‌ها</h1>
+        <h1>📖 BookBox</h1>
         <p>برای دسترسی به لیست خود و جستجوی لیست سایر کاربران، وارد حساب شوید</p>
       </div>
 
@@ -657,7 +657,7 @@
     <div class="container">
       <header>
         <div class="brand">
-          <h1>📖 دفترچه کتاب‌ها</h1>
+          <h1>📖 BookBox</h1>
           <p>مدیریت لیست کتاب‌های ایمیل شما و جستجوی لیست سایر کاربران</p>
         </div>
         <div class="header-actions">
@@ -690,7 +690,7 @@
           <strong id="statReading">0</strong>
         </div>
         <div class="stat-box">
-          <span>خوانده خواهد شد</span>
+          <span>خواهم خواند</span>
           <strong id="statToRead">0</strong>
         </div>
         <div class="stat-box">
@@ -714,7 +714,7 @@
         <button class="filter-pill active" data-filter="all" type="button">همه</button>
         <button class="filter-pill" data-filter="read" type="button">✓ خوانده‌شده</button>
         <button class="filter-pill" data-filter="reading" type="button">📖 در حال خوندن</button>
-        <button class="filter-pill" data-filter="to_read" type="button">📌 خوانده خواهد شد</button>
+        <button class="filter-pill" data-filter="to_read" type="button">📌 خواهم خواند</button>
         <button class="filter-pill" data-filter="liked" type="button">❤️ مورد علاقه‌ها</button>
       </section>
 
@@ -745,7 +745,7 @@
           <select id="bookStatus">
             <option value="read">خوانده‌شده</option>
             <option value="reading">در حال خوندن</option>
-            <option value="to_read">خوانده خواهد شد</option>
+            <option value="to_read">خواهم خواند</option>
           </select>
         </div>
         <div class="form-group" id="ratingGroup">
@@ -886,7 +886,7 @@
       function statusBadgeInfo(status) {
         const st = normalizeStatus(status);
         if (st === "reading") return { text: "📖 در حال خوندن", cls: "reading" };
-        if (st === "to_read") return { text: "📌 خوانده خواهد شد", cls: "" };
+        if (st === "to_read") return { text: "📌 خواهم خواند", cls: "" };
         return { text: "✓ خوانده‌شده", cls: "" };
       }
 
